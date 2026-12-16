@@ -1,0 +1,11 @@
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index 4d52439..4ad3801 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -46,7 +46,7 @@ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+     return np.c_[F, F[:, i] * F[:, j], np.ones(len(df))]
+ 
+ 
+-RIDGE_ALPHA = 1e3
++RIDGE_ALPHA = 30.0
+ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras

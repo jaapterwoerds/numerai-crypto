@@ -858,3 +858,48 @@ index 4d52439..2f53fbc 100644
  HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
 ```
 </details>
+
+---
+
+## 017 · ridge alpha 30 — **DISCARD**
+
+`20261216-203905-b1715e4` · commit `b1715e4` on `autoresearch/dec16` · 2026-12-16T20:39:05
+
+**Hypothesis / rationale.** Hypothesis: alpha 1e3 may already be shrinking the main factor weights (3e4 was catastrophic); less shrinkage should give a slightly sharper factor estimate.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05240 | 0.05591 | -0.00351 |
+| payout_proxy_sharpe | 1.15844 | 1.16653 | -0.00810 |
+| corr_mean | 0.17551 | 0.18124 | -0.00573 |
+| corr_sharpe | 1.61859 | 1.58340 | +0.03520 |
+| mmc_mean | 0.08725 | 0.09371 | -0.00646 |
+| mmc_sharpe | 1.07346 | 1.09020 | -0.01674 |
+| max_drawdown | 0.85630 | 1.17555 | -0.31925 |
+| payout_proxy_max_drawdown | 0.68419 | 0.88432 | -0.20013 |
+| pct_pos_eras | 0.94091 | 0.93864 | +0.00227 |
+| fit_predict_seconds | 19.20000 | 19.40000 | -0.20000 |
+| Δ payout_proxy t-stat (22-era blocks) | -2.51 | | |
+
+Best so far: `20261216-203743-d8c14d2` — quadratic ridge (squares + pairwise interactions)
+
+**Takeaway.** ridge alpha 30: payout -0.0035 (t -2.51) but DD -27%, sharpe flat. Alpha curve 30/1e3/3e4 -> 0.0524/0.0559/0.0447; 1e3 stays. Shrinkage tilts the ridge toward the main factor terms.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index 4d52439..4ad3801 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -46,7 +46,7 @@ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+     return np.c_[F, F[:, i] * F[:, j], np.ones(len(df))]
+ 
+ 
+-RIDGE_ALPHA = 1e3
++RIDGE_ALPHA = 30.0
+ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
+```
+</details>
