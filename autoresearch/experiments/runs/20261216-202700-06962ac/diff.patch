@@ -1,0 +1,12 @@
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index e4afd32..86c7e1d 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -32,7 +32,7 @@ PARAMS = {
+     "max_depth": 5,
+     "num_leaves": 2**5 - 1,
+     "colsample_bytree": 0.5,
+-    "min_child_samples": 1000,
++    "min_child_samples": 200,
+     "verbose": -1,
+ }

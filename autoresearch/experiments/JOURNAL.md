@@ -149,3 +149,49 @@ index d40f858..e4afd32 100644
      "n_estimators": 1000,
 ```
 </details>
+
+---
+
+## 004 · leaf floor 200 (same per-era density as 1000 at stride 1) — **DISCARD**
+
+`20261216-202700-06962ac` · commit `06962ac` on `autoresearch/dec16` · 2026-12-16T20:27:00
+
+**Hypothesis / rationale.** Hypothesis: if stride 5's gain came from de-duplication, keeping the old effective leaf floor (200 rows on stride-5 data) should keep the gain; if it came from stronger regularization, this loses it.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.04704 | 0.04889 | -0.00185 |
+| payout_proxy_sharpe | 1.07506 | 1.05823 | +0.01683 |
+| corr_mean | 0.16415 | 0.16833 | -0.00417 |
+| corr_sharpe | 1.56596 | 1.49650 | +0.06946 |
+| mmc_mean | 0.07767 | 0.08095 | -0.00328 |
+| mmc_sharpe | 0.98866 | 0.97901 | +0.00965 |
+| max_drawdown | 0.47844 | 0.91630 | -0.43787 |
+| payout_proxy_max_drawdown | 0.48221 | 0.69456 | -0.21235 |
+| pct_pos_eras | 0.94091 | 0.92955 | +0.01136 |
+| fit_predict_seconds | 38.30000 | 28.50000 | +9.80000 |
+| Δ payout_proxy t-stat (22-era blocks) | -1.79 | | |
+
+Best so far: `20261216-202600-dd17839` — ERA_STRIDE 5 (weekly eras)
+
+**Takeaway.** leaf floor 200 at stride 5 reproduces the stride-1 baseline (corr 0.164, DD 0.48): the stride-5 gain was regularization, not de-duplication. Stronger regularization = more corr/mmc but bigger drawdowns (more pure factor bet?).
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index e4afd32..86c7e1d 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -32,7 +32,7 @@ PARAMS = {
+     "max_depth": 5,
+     "num_leaves": 2**5 - 1,
+     "colsample_bytree": 0.5,
+-    "min_child_samples": 1000,
++    "min_child_samples": 200,
+     "verbose": -1,
+ }
+```
+</details>

@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-202700-06962ac",
+  "commit": "06962ac",
+  "parent": "f88a4b5",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "leaf floor 200 (same per-era density as 1000 at stride 1)",
+  "message": "Hypothesis: if stride 5's gain came from de-duplication, keeping the old effective leaf floor (200 rows on stride-5 data) should keep the gain; if it came from stronger regularization, this loses it.",
+  "timestamp": "2026-12-16T20:27:00",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.16415137861880666,
+    "corr_sharpe": 1.5659563503378335,
+    "max_drawdown": 0.4784364486164314,
+    "pct_pos_eras": 0.9409090909090909,
+    "n_eras": 440,
+    "mmc_mean": 0.07766747506464346,
+    "mmc_sharpe": 0.9886620933381008,
+    "payout_proxy_mean": 0.04704130646326206,
+    "payout_proxy_sharpe": 1.0750573463015831,
+    "payout_proxy_max_drawdown": 0.4822070843778423,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.8,
+    "fit_predict_seconds": 38.3
+  },
+  "error": null,
+  "takeaway": "leaf floor 200 at stride 5 reproduces the stride-1 baseline (corr 0.164, DD 0.48): the stride-5 gain was regularization, not de-duplication. Stronger regularization = more corr/mmc but bigger drawdowns (more pure factor bet?)."
+}
