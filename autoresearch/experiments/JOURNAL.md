@@ -102,3 +102,50 @@ index d40f858..5353ec7 100644
 +    return ((1 - AUX_WEIGHT) * main + AUX_WEIGHT * aux).to_numpy()
 ```
 </details>
+
+---
+
+## 003 · ERA_STRIDE 5 (weekly eras) — **KEEP**
+
+`20261216-202600-dd17839` · commit `dd17839` on `autoresearch/dec16` · 2026-12-16T20:26:00
+
+**Hypothesis / rationale.** Hypothesis: targets overlap 22 eras so daily rows are near-duplicates; weekly sampling loses little information, ~5x faster, maybe slightly worse corr. Mainly buys budget.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.04889 | 0.04668 | +0.00221 |
+| payout_proxy_sharpe | 1.05823 | 1.05651 | +0.00172 |
+| corr_mean | 0.16833 | 0.16351 | +0.00481 |
+| corr_sharpe | 1.49650 | 1.56621 | -0.06971 |
+| mmc_mean | 0.08095 | 0.07701 | +0.00393 |
+| mmc_sharpe | 0.97901 | 0.96911 | +0.00990 |
+| max_drawdown | 0.91630 | 0.45421 | +0.46210 |
+| payout_proxy_max_drawdown | 0.69456 | 0.55481 | +0.13974 |
+| pct_pos_eras | 0.92955 | 0.94091 | -0.01136 |
+| fit_predict_seconds | 28.50000 | 57.40000 | -28.90000 |
+| Δ payout_proxy t-stat (22-era blocks) | +1.71 | | |
+
+Best so far: `20261216-202248-a05117d` — Numerai Crypto: autoresearch harness + nix/uv2nix + CI, from numerai-classic
+
+**Takeaway.** stride 5: payout +0.0022 (t 1.71), 2x faster, but corr max DD doubled (0.45->0.92). Likely partly an effective-regularization change (leaf floor 1000 is 5x stronger on 1/5 rows); test leaf floor next.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index d40f858..e4afd32 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -24,7 +24,7 @@ import prepare as P
+ FEATURES = P.feature_set()
+ TARGET = P.TARGET  # target_binned_return_20
+ COLUMNS = FEATURES + [TARGET]
+-ERA_STRIDE = 1
++ERA_STRIDE = 5
+ 
+ PARAMS = {
+     "n_estimators": 1000,
+```
+</details>
