@@ -591,3 +591,52 @@ index c855781..34941b6 100644
      return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
 ```
 </details>
+
+---
+
+## 012 · shallower trees: depth 3 — **KEEP**
+
+`20261216-203541-5e4e2ef` · commit `5e4e2ef` on `autoresearch/dec16` · 2026-12-16T20:35:41
+
+**Hypothesis / rationale.** Hypothesis: the signal is a few broad factors plus simple interactions; depth-3 trees should match it with less overfit to regime-specific splits: +sharpe, corr flat.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05469 | 0.05418 | +0.00051 |
+| payout_proxy_sharpe | 1.15011 | 1.13252 | +0.01759 |
+| corr_mean | 0.18060 | 0.17902 | +0.00157 |
+| corr_sharpe | 1.55953 | 1.53744 | +0.02209 |
+| mmc_mean | 0.09131 | 0.09045 | +0.00086 |
+| mmc_sharpe | 1.07256 | 1.05640 | +0.01617 |
+| max_drawdown | 1.36785 | 1.29668 | +0.07117 |
+| payout_proxy_max_drawdown | 0.92780 | 0.90505 | +0.02275 |
+| pct_pos_eras | 0.94091 | 0.93409 | +0.00682 |
+| fit_predict_seconds | 16.60000 | 29.60000 | -13.00000 |
+| Δ payout_proxy t-stat (22-era blocks) | +1.34 | | |
+
+Best so far: `20261216-203031-2f0ef6d` — recency weighting, half-life ~2y
+
+**Takeaway.** depth 3 / 7 leaves: payout +0.0005 (t 1.34), all metrics slightly up, 44% faster. Kept under the faster-at-equal-score clause. Shallow trees suffice for this factor-driven signal.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index c855781..f1756ca 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -29,8 +29,8 @@ ERA_STRIDE = 5
+ PARAMS = {
+     "n_estimators": 1000,
+     "learning_rate": 0.01,
+-    "max_depth": 5,
+-    "num_leaves": 2**5 - 1,
++    "max_depth": 3,
++    "num_leaves": 2**3 - 1,
+     "colsample_bytree": 0.5,
+     "min_child_samples": 1000,
+     "verbose": -1,
+```
+</details>

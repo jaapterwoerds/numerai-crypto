@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203541-5e4e2ef",
+  "commit": "5e4e2ef",
+  "parent": "2b05448",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "shallower trees: depth 3",
+  "message": "Hypothesis: the signal is a few broad factors plus simple interactions; depth-3 trees should match it with less overfit to regime-specific splits: +sharpe, corr flat.",
+  "timestamp": "2026-12-16T20:35:41",
+  "status": "ok",
+  "decision": "keep",
+  "metrics": {
+    "corr_mean": 0.1805955991242632,
+    "corr_sharpe": 1.5595338569447608,
+    "max_drawdown": 1.3678470276141663,
+    "pct_pos_eras": 0.9409090909090909,
+    "n_eras": 440,
+    "mmc_mean": 0.09131286144439969,
+    "mmc_sharpe": 1.0725637155175314,
+    "payout_proxy_mean": 0.05468621067841302,
+    "payout_proxy_sharpe": 1.1501081588582789,
+    "payout_proxy_max_drawdown": 0.9278022556393735,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.2,
+    "fit_predict_seconds": 16.6
+  },
+  "error": null,
+  "takeaway": "depth 3 / 7 leaves: payout +0.0005 (t 1.34), all metrics slightly up, 44% faster. Kept under the faster-at-equal-score clause. Shallow trees suffice for this factor-driven signal."
+}
