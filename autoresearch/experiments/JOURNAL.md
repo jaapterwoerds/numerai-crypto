@@ -307,3 +307,50 @@ index e4afd32..b54a45d 100644
 +    return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
 ```
 </details>
+
+---
+
+## 007 · pure ridge (LINEAR_WEIGHT 1.0) — **DISCARD**
+
+`20261216-202934-ebcdc1c` · commit `ebcdc1c` on `autoresearch/dec16` · 2026-12-16T20:29:34
+
+**Hypothesis / rationale.** Hypothesis: if the gain is the linear factor itself, pure ridge is as good or better and far simpler; if trees add nonlinear signal, it loses corr.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05228 | 0.05209 | +0.00019 |
+| payout_proxy_sharpe | 1.02293 | 1.06693 | -0.04400 |
+| corr_mean | 0.17044 | 0.17508 | -0.00464 |
+| corr_sharpe | 1.34938 | 1.45164 | -0.10226 |
+| mmc_mean | 0.08753 | 0.08668 | +0.00085 |
+| mmc_sharpe | 0.96192 | 0.99447 | -0.03255 |
+| max_drawdown | 2.12039 | 1.48883 | +0.63156 |
+| payout_proxy_max_drawdown | 1.21069 | 0.96658 | +0.24411 |
+| pct_pos_eras | 0.91591 | 0.92955 | -0.01364 |
+| fit_predict_seconds | 29.50000 | 29.40000 | +0.10000 |
+| Δ payout_proxy t-stat (22-era blocks) | +0.13 | | |
+
+Best so far: `20261216-202836-80fcbe2` — blend LGBM 50/50 with ridge on the same features
+
+**Takeaway.** pure ridge: payout equal (+0.0002, t 0.13) but corr -0.005, sharpe -0.04, DD +40%. Trees add corr and stability; the blend is the robust choice.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index b54a45d..26bb7bd 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -37,7 +37,7 @@ PARAMS = {
+ }
+ 
+ 
+-LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
++LINEAR_WEIGHT = 1.0  # blend with a ridge model on the same features
+ 
+ 
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+```
+</details>

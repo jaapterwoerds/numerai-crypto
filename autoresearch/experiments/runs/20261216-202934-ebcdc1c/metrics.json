@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-202934-ebcdc1c",
+  "commit": "ebcdc1c",
+  "parent": "405b67f",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "pure ridge (LINEAR_WEIGHT 1.0)",
+  "message": "Hypothesis: if the gain is the linear factor itself, pure ridge is as good or better and far simpler; if trees add nonlinear signal, it loses corr.",
+  "timestamp": "2026-12-16T20:29:34",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.17044079798408426,
+    "corr_sharpe": 1.349379000344806,
+    "max_drawdown": 2.1203948133802974,
+    "pct_pos_eras": 0.9159090909090909,
+    "n_eras": 440,
+    "mmc_mean": 0.08752515291643262,
+    "mmc_sharpe": 0.9619184842682643,
+    "payout_proxy_mean": 0.05228461635742053,
+    "payout_proxy_sharpe": 1.0229305172311225,
+    "payout_proxy_max_drawdown": 1.2106872404151705,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.1,
+    "fit_predict_seconds": 29.5
+  },
+  "error": null,
+  "takeaway": "pure ridge: payout equal (+0.0002, t 0.13) but corr -0.005, sharpe -0.04, DD +40%. Trees add corr and stability; the blend is the robust choice."
+}
