@@ -41,9 +41,12 @@ LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
 
 
 def _lin_X(df: pd.DataFrame) -> np.ndarray:
-    return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
+    F = df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5
+    i, j = np.triu_indices(F.shape[1])  # squares + pairwise interactions: a quadratic ridge
+    return np.c_[F, F[:, i] * F[:, j], np.ones(len(df))]
 
 
+RIDGE_ALPHA = 1e3
 HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
 
 
@@ -55,7 +58,7 @@ def fit(train: pd.DataFrame):
     gbm = lgb.LGBMRegressor(**PARAMS).fit(train[FEATURES], train[TARGET], sample_weight=sw)
     A, y = _lin_X(train), train[TARGET].to_numpy(dtype=float)
     Aw = A * sw[:, None]
-    w = np.linalg.solve(Aw.T @ A + 1e3 * np.eye(A.shape[1]), Aw.T @ y)
+    w = np.linalg.solve(Aw.T @ A + RIDGE_ALPHA * np.eye(A.shape[1]), Aw.T @ y)
     return gbm, w
 
 
