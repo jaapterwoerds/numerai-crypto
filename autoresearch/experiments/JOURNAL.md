@@ -460,3 +460,57 @@ index c855781..bd9a5c7 100644
  def fit(train: pd.DataFrame):
 ```
 </details>
+
+---
+
+## 010 · ridge: add 20d-60d trend features — **DISCARD**
+
+`20261216-203210-7e87cfd` · commit `7e87cfd` on `autoresearch/dec16` · 2026-12-16T20:32:10
+
+**Hypothesis / rationale.** Hypothesis: ridge can't form differences between bins the way trees can split jointly; explicit trend features (rising volatility, falling volume) give the linear member signal the trees already have, maybe +corr.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05386 | 0.05418 | -0.00032 |
+| payout_proxy_sharpe | 1.13268 | 1.13252 | +0.00016 |
+| corr_mean | 0.17833 | 0.17902 | -0.00070 |
+| corr_sharpe | 1.54421 | 1.53744 | +0.00677 |
+| mmc_mean | 0.08989 | 0.09045 | -0.00056 |
+| mmc_sharpe | 1.05555 | 1.05640 | -0.00084 |
+| max_drawdown | 1.27683 | 1.29668 | -0.01985 |
+| payout_proxy_max_drawdown | 0.89520 | 0.90505 | -0.00986 |
+| pct_pos_eras | 0.93636 | 0.93409 | +0.00227 |
+| fit_predict_seconds | 29.70000 | 29.60000 | +0.10000 |
+| Δ payout_proxy t-stat (22-era blocks) | -1.96 | | |
+
+Best so far: `20261216-203031-2f0ef6d` — recency weighting, half-life ~2y
+
+**Takeaway.** 20d-60d trend features for ridge: no-op (-0.0003), as expected in hindsight: differences are linear combinations ridge already spans. Nonlinear interactions are the only feature-engineering angle for the linear member.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index c855781..426f48d 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -40,8 +40,14 @@ PARAMS = {
+ LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
+ 
+ 
++# trend features: 20d minus 60d bin of the same quantity (is volatility / volume / size rising?)
++TRENDS = ["volatility", "volume_avg", "market_cap_avg", "close_avg", "sharpe_ratio", "momentum"]
++
++
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+-    return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
++    F = df[FEATURES].fillna(0.5)
++    tr = [F[f"feature_{t}_20d"] - F[f"feature_{t}_60d"] for t in TRENDS]
++    return np.c_[F.to_numpy(dtype=float) - 0.5, np.column_stack(tr), np.ones(len(df))]
+ 
+ 
+ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
+```
+</details>
