@@ -413,3 +413,50 @@ index b54a45d..c855781 100644
      return gbm, w
 ```
 </details>
+
+---
+
+## 009 · recency half-life ~1y — **DISCARD**
+
+`20261216-203118-132d8c2` · commit `132d8c2` on `autoresearch/dec16` · 2026-12-16T20:31:18
+
+**Hypothesis / rationale.** Hypothesis: if regime tracking is the mechanism, a shorter half-life helps further until effective sample size bites.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05438 | 0.05418 | +0.00020 |
+| payout_proxy_sharpe | 1.17639 | 1.13252 | +0.04387 |
+| corr_mean | 0.17726 | 0.17902 | -0.00177 |
+| corr_sharpe | 1.60216 | 1.53744 | +0.06472 |
+| mmc_mean | 0.09103 | 0.09045 | +0.00058 |
+| mmc_sharpe | 1.09671 | 1.05640 | +0.04032 |
+| max_drawdown | 1.12498 | 1.29668 | -0.17169 |
+| payout_proxy_max_drawdown | 0.82434 | 0.90505 | -0.08071 |
+| pct_pos_eras | 0.95000 | 0.93409 | +0.01591 |
+| fit_predict_seconds | 29.20000 | 29.60000 | -0.40000 |
+| Δ payout_proxy t-stat (22-era blocks) | +0.21 | | |
+
+Best so far: `20261216-203031-2f0ef6d` — recency weighting, half-life ~2y
+
+**Takeaway.** half-life 260: payout flat (+0.0002), sharpe +0.04, DD -13%, corr -0.002. Near-miss: below the keep bar. Plateau between 1-2y half-life; revisit if sharpe becomes the target.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index c855781..bd9a5c7 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -44,7 +44,7 @@ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+     return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
+ 
+ 
+-HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
++HALF_LIFE_ERAS = 260  # ~1 year: exponential recency weighting of training eras
+ 
+ 
+ def fit(train: pd.DataFrame):
+```
+</details>
