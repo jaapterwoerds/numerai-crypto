@@ -241,3 +241,69 @@ index e4afd32..c594e98 100644
  }
 ```
 </details>
+
+---
+
+## 006 · blend LGBM 50/50 with ridge on the same features — **KEEP**
+
+`20261216-202836-80fcbe2` · commit `80fcbe2` on `autoresearch/dec16` · 2026-12-16T20:28:36
+
+**Hypothesis / rationale.** Hypothesis: the signal is a broad linear factor; a ridge model is a different, lower-variance estimate of it, and the blend should raise sharpe and maybe mmc.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05209 | 0.04889 | +0.00320 |
+| payout_proxy_sharpe | 1.06693 | 1.05823 | +0.00870 |
+| corr_mean | 0.17508 | 0.16833 | +0.00675 |
+| corr_sharpe | 1.45164 | 1.49650 | -0.04486 |
+| mmc_mean | 0.08668 | 0.08095 | +0.00573 |
+| mmc_sharpe | 0.99447 | 0.97901 | +0.01546 |
+| max_drawdown | 1.48883 | 0.91630 | +0.57253 |
+| payout_proxy_max_drawdown | 0.96658 | 0.69456 | +0.27202 |
+| pct_pos_eras | 0.92955 | 0.92955 | +0.00000 |
+| fit_predict_seconds | 29.40000 | 28.50000 | +0.90000 |
+| Δ payout_proxy t-stat (22-era blocks) | +1.95 | | |
+
+Best so far: `20261216-202600-dd17839` — ERA_STRIDE 5 (weekly eras)
+
+**Takeaway.** ridge 50/50 blend: payout +0.0032 (t 1.95), corr +0.007, mmc +0.006; better in every quarter. Corr max DD grows (1.49) but drawdowns are intra-quarter, all quarters positive. MMC decays in late 2025 for all models (meta model catching up on the factor).
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index e4afd32..b54a45d 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -37,11 +37,24 @@ PARAMS = {
+ }
+ 
+ 
++LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
++
++
++def _lin_X(df: pd.DataFrame) -> np.ndarray:
++    return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
++
++
+ def fit(train: pd.DataFrame):
+     ok = train[TARGET].notna()
+-    return lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
++    gbm = lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
++    A, y = _lin_X(train[ok]), train.loc[ok, TARGET].to_numpy(dtype=float)
++    w = np.linalg.solve(A.T @ A + 1e3 * np.eye(A.shape[1]), A.T @ y)
++    return gbm, w
+ 
+ 
+ def predict(model, X: pd.DataFrame) -> np.ndarray:
+-    p = pd.Series(model.predict(X[FEATURES]), index=X.index)
+-    return p.groupby(X[P.ERA].to_numpy()).rank(pct=True).to_numpy()
++    gbm, w = model
++    era = X[P.ERA].to_numpy()
++    g = pd.Series(gbm.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True)
++    lin = pd.Series(_lin_X(X) @ w, index=X.index).groupby(era).rank(pct=True)
++    return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
+```
+</details>
