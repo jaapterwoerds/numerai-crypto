@@ -903,3 +903,50 @@ index 4d52439..4ad3801 100644
  HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
 ```
 </details>
+
+---
+
+## 018 · blend weight 0.7 on the quadratic ridge — **DISCARD**
+
+`20261216-203949-372add9` · commit `372add9` on `autoresearch/dec16` · 2026-12-16T20:39:49
+
+**Hypothesis / rationale.** Hypothesis: the quadratic ridge now carries the interactions too; giving it more weight could add mmc, with corr kept by the trees.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05652 | 0.05591 | +0.00061 |
+| payout_proxy_sharpe | 1.15598 | 1.16653 | -0.01056 |
+| corr_mean | 0.18041 | 0.18124 | -0.00082 |
+| corr_sharpe | 1.56021 | 1.58340 | -0.02319 |
+| mmc_mean | 0.09500 | 0.09371 | +0.00130 |
+| mmc_sharpe | 1.08322 | 1.09020 | -0.00698 |
+| max_drawdown | 1.21182 | 1.17555 | +0.03627 |
+| payout_proxy_max_drawdown | 0.93283 | 0.88432 | +0.04851 |
+| pct_pos_eras | 0.93636 | 0.93864 | -0.00227 |
+| fit_predict_seconds | 20.20000 | 19.40000 | +0.80000 |
+| Δ payout_proxy t-stat (22-era blocks) | +1.18 | | |
+
+Best so far: `20261216-203743-d8c14d2` — quadratic ridge (squares + pairwise interactions)
+
+**Takeaway.** linear weight 0.7: payout +0.0006 (t 1.18), sharpe -0.01. Flat between 0.5 and 0.7; 0.5 stays.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index 4d52439..f0a461d 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -37,7 +37,7 @@ PARAMS = {
+ }
+ 
+ 
+-LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
++LINEAR_WEIGHT = 0.7  # blend with a ridge model on the same features
+ 
+ 
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+```
+</details>
