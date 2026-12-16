@@ -1,0 +1,28 @@
+name: Submit
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Crypto rounds are daily; predict_live.py exits cleanly when no round is open
+    - cron: '30 13 * * *'
+
+jobs:
+  submit:
+    name: Submit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Predict live universe with the committed model and upload
+        env:
+          NUMERAI_MODEL_ID: ${{ vars.MODEL_ID }}
+          NUMERAI_PUBLIC_ID: ${{ secrets.NUMERAI_PUBLIC_ID }}
+          NUMERAI_SECRET_KEY: ${{ secrets.NUMERAI_SECRET_KEY }}
+        # models/live/ is produced locally by `predict_live.py --train` and committed
+        run: nix run . -- --upload
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('autoresearch/data/live_predictions.csv') != ''
+        with:
+          name: live-predictions
+          path: autoresearch/data/live_predictions.csv

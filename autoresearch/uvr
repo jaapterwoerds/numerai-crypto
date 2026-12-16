@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# `uv run` wrapper for the autoresearch harness.
+#  - puts libomp (needed by LightGBM wheels on macOS) on the dyld path, via nix or Homebrew
+#  - ignores the user-level uv.toml so the project resolves reproducibly
+set -euo pipefail
+cd "$(dirname "$0")"
+if [[ "$(uname)" == "Darwin" && -z "${AR_LIBOMP:-}" ]]; then
+  cache=data/.libomp_dir
+  if [[ -f $cache && -d $(cat $cache) ]]; then AR_LIBOMP=$(cat $cache)
+  elif [[ -d /opt/homebrew/opt/libomp/lib ]]; then AR_LIBOMP=/opt/homebrew/opt/libomp/lib
+  else
+    AR_LIBOMP="$(nix build --no-link --print-out-paths nixpkgs#llvmPackages.openmp | tail -1)/lib"
+    mkdir -p data && echo "$AR_LIBOMP" > $cache
+  fi
+  export DYLD_LIBRARY_PATH="$AR_LIBOMP${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+fi
+export UV_NO_CONFIG=1
+exec uv run "$@"
