@@ -813,3 +813,48 @@ index f1756ca..4d52439 100644
      return gbm, w
 ```
 </details>
+
+---
+
+## 016 · ridge alpha 3e4 — **DISCARD**
+
+`20261216-203824-ef1629b` · commit `ef1629b` on `autoresearch/dec16` · 2026-12-16T20:38:24
+
+**Hypothesis / rationale.** Hypothesis: with 275 quadratic terms and ~100k weighted rows, stronger shrinkage should reduce variance of interaction weights: +sharpe.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.04465 | 0.05591 | -0.01126 |
+| payout_proxy_sharpe | 0.78155 | 1.16653 | -0.38498 |
+| corr_mean | 0.13106 | 0.18124 | -0.05018 |
+| corr_sharpe | 1.03510 | 1.58340 | -0.54829 |
+| mmc_mean | 0.07620 | 0.09371 | -0.01750 |
+| mmc_sharpe | 0.74409 | 1.09020 | -0.34611 |
+| max_drawdown | 3.13305 | 1.17555 | +1.95750 |
+| payout_proxy_max_drawdown | 1.92003 | 0.88432 | +1.03570 |
+| pct_pos_eras | 0.85227 | 0.93864 | -0.08636 |
+| fit_predict_seconds | 20.40000 | 19.40000 | +1.00000 |
+| Δ payout_proxy t-stat (22-era blocks) | -2.35 | | |
+
+Best so far: `20261216-203743-d8c14d2` — quadratic ridge (squares + pairwise interactions)
+
+**Takeaway.** ridge alpha 3e4: payout -0.011, corr -0.05. Way over-shrunk: features are ±0.5 (products ±0.25) and recency weights shrink the effective N, so 1e3 was already substantial. Try lower.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index 4d52439..2f53fbc 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -46,7 +46,7 @@ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+     return np.c_[F, F[:, i] * F[:, j], np.ones(len(df))]
+ 
+ 
+-RIDGE_ALPHA = 1e3
++RIDGE_ALPHA = 3e4
+ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
+```
+</details>
