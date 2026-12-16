@@ -754,3 +754,62 @@ index f1756ca..e0a0082 100644
      sw = 0.5 ** (train[P.ERA].map(age).to_numpy() * ERA_STRIDE / HALF_LIFE_ERAS)
 ```
 </details>
+
+---
+
+## 015 · quadratic ridge (squares + pairwise interactions) — **KEEP**
+
+`20261216-203743-d8c14d2` · commit `d8c14d2` on `autoresearch/dec16` · 2026-12-16T20:37:43
+
+**Hypothesis / rationale.** Hypothesis: the linear member can't express e.g. size x volatility; a quadratic ridge captures smooth interactions differently from trees, so the blend gets more diverse: +corr, +mmc.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05591 | 0.05469 | +0.00123 |
+| payout_proxy_sharpe | 1.16653 | 1.15011 | +0.01642 |
+| corr_mean | 0.18124 | 0.18060 | +0.00064 |
+| corr_sharpe | 1.58340 | 1.55953 | +0.02386 |
+| mmc_mean | 0.09371 | 0.09131 | +0.00239 |
+| mmc_sharpe | 1.09020 | 1.07256 | +0.01764 |
+| max_drawdown | 1.17555 | 1.36785 | -0.19229 |
+| payout_proxy_max_drawdown | 0.88432 | 0.92780 | -0.04348 |
+| pct_pos_eras | 0.93864 | 0.94091 | -0.00227 |
+| fit_predict_seconds | 19.40000 | 16.60000 | +2.80000 |
+| Δ payout_proxy t-stat (22-era blocks) | +1.50 | | |
+
+Best so far: `20261216-203541-5e4e2ef` — shallower trees: depth 3
+
+**Takeaway.** quadratic ridge: payout +0.0012 (t 1.50), mmc +0.0024, DD -14%. Smooth interactions add diversity to the tree member. Alpha (1e3) is barely regularizing 275 terms; tune it next.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index f1756ca..4d52439 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -41,9 +41,12 @@ LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
+ 
+ 
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+-    return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
++    F = df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5
++    i, j = np.triu_indices(F.shape[1])  # squares + pairwise interactions: a quadratic ridge
++    return np.c_[F, F[:, i] * F[:, j], np.ones(len(df))]
+ 
+ 
++RIDGE_ALPHA = 1e3
+ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
+ 
+ 
+@@ -55,7 +58,7 @@ def fit(train: pd.DataFrame):
+     gbm = lgb.LGBMRegressor(**PARAMS).fit(train[FEATURES], train[TARGET], sample_weight=sw)
+     A, y = _lin_X(train), train[TARGET].to_numpy(dtype=float)
+     Aw = A * sw[:, None]
+-    w = np.linalg.solve(Aw.T @ A + 1e3 * np.eye(A.shape[1]), Aw.T @ y)
++    w = np.linalg.solve(Aw.T @ A + RIDGE_ALPHA * np.eye(A.shape[1]), Aw.T @ y)
+     return gbm, w
+```
+</details>
