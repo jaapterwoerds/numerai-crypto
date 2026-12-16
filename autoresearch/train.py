@@ -24,7 +24,7 @@ import prepare as P
 FEATURES = P.feature_set()
 TARGET = P.TARGET  # target_binned_return_20
 COLUMNS = FEATURES + [TARGET]
-ERA_STRIDE = 1
+ERA_STRIDE = 5
 
 PARAMS = {
     "n_estimators": 1000,
