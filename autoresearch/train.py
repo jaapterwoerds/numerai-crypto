@@ -37,11 +37,24 @@ PARAMS = {
 }
 
 
+LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
+
+
+def _lin_X(df: pd.DataFrame) -> np.ndarray:
+    return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
+
+
 def fit(train: pd.DataFrame):
     ok = train[TARGET].notna()
-    return lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
+    gbm = lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
+    A, y = _lin_X(train[ok]), train.loc[ok, TARGET].to_numpy(dtype=float)
+    w = np.linalg.solve(A.T @ A + 1e3 * np.eye(A.shape[1]), A.T @ y)
+    return gbm, w
 
 
 def predict(model, X: pd.DataFrame) -> np.ndarray:
-    p = pd.Series(model.predict(X[FEATURES]), index=X.index)
-    return p.groupby(X[P.ERA].to_numpy()).rank(pct=True).to_numpy()
+    gbm, w = model
+    era = X[P.ERA].to_numpy()
+    g = pd.Series(gbm.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True)
+    lin = pd.Series(_lin_X(X) @ w, index=X.index).groupby(era).rank(pct=True)
+    return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
