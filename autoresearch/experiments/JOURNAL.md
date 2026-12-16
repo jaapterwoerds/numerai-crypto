@@ -514,3 +514,80 @@ index c855781..426f48d 100644
  HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
 ```
 </details>
+
+---
+
+## 011 · bag 5 LGBMs over weekday offsets (all eras used) — **DISCARD**
+
+`20261216-203502-8c30381` · commit `8c30381` on `autoresearch/dec16` · 2026-12-16T20:35:02
+
+**Hypothesis / rationale.** Hypothesis: each member keeps stride-5 regularization; averaging 5 members over disjoint eras lowers variance: expect +sharpe, +corr a bit, 5x LGBM time.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05344 | 0.05418 | -0.00074 |
+| payout_proxy_sharpe | 1.07476 | 1.13252 | -0.05776 |
+| corr_mean | 0.17732 | 0.17902 | -0.00171 |
+| corr_sharpe | 1.47717 | 1.53744 | -0.06027 |
+| mmc_mean | 0.08914 | 0.09045 | -0.00131 |
+| mmc_sharpe | 1.00234 | 1.05640 | -0.05406 |
+| max_drawdown | 1.54371 | 1.29668 | +0.24703 |
+| payout_proxy_max_drawdown | 1.02861 | 0.90505 | +0.12356 |
+| pct_pos_eras | 0.93182 | 0.93409 | -0.00227 |
+| fit_predict_seconds | 138.70000 | 29.60000 | +109.10000 |
+| Δ payout_proxy t-stat (22-era blocks) | -0.86 | | |
+
+Best so far: `20261216-203031-2f0ef6d` — recency weighting, half-life ~2y
+
+**Takeaway.** 5-offset LGBM bagging: payout -0.0007, sharpe -0.06, 5x time. Averaging over offsets doesn't help, which suggests part of the stride-5 gain was the particular era subset (noise). Treat leaf-floor/stride effects as ±0.002 noise.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index c855781..34941b6 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -24,7 +24,8 @@ import prepare as P
+ FEATURES = P.feature_set()
+ TARGET = P.TARGET  # target_binned_return_20
+ COLUMNS = FEATURES + [TARGET]
+-ERA_STRIDE = 5
++ERA_STRIDE = 1
++BAGS = 5  # LGBM per weekday offset: each sees every 5th era (strong regularization), together all eras
+ 
+ PARAMS = {
+     "n_estimators": 1000,
+@@ -50,18 +51,22 @@ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
+ def fit(train: pd.DataFrame):
+     train = train[train[TARGET].notna()]
+     eras = pd.Series(sorted(train[P.ERA].unique()))
+-    age = pd.Series(np.arange(len(eras))[::-1], index=eras)  # in sampled eras
+-    sw = 0.5 ** (train[P.ERA].map(age).to_numpy() * ERA_STRIDE / HALF_LIFE_ERAS)
+-    gbm = lgb.LGBMRegressor(**PARAMS).fit(train[FEATURES], train[TARGET], sample_weight=sw)
++    age = pd.Series(np.arange(len(eras))[::-1], index=eras)
++    a = train[P.ERA].map(age).to_numpy()
++    sw = 0.5 ** (a / HALF_LIFE_ERAS)
++    gbms = []
++    for b in range(BAGS):
++        m = a % BAGS == b
++        gbms.append(lgb.LGBMRegressor(**PARAMS).fit(train.loc[m, FEATURES], train.loc[m, TARGET], sample_weight=sw[m]))
+     A, y = _lin_X(train), train[TARGET].to_numpy(dtype=float)
+     Aw = A * sw[:, None]
+     w = np.linalg.solve(Aw.T @ A + 1e3 * np.eye(A.shape[1]), Aw.T @ y)
+-    return gbm, w
++    return gbms, w
+ 
+ 
+ def predict(model, X: pd.DataFrame) -> np.ndarray:
+-    gbm, w = model
++    gbms, w = model
+     era = X[P.ERA].to_numpy()
+-    g = pd.Series(gbm.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True)
++    g = pd.Series(np.mean([m.predict(X[FEATURES]) for m in gbms], axis=0), index=X.index).groupby(era).rank(pct=True)
+     lin = pd.Series(_lin_X(X) @ w, index=X.index).groupby(era).rank(pct=True)
+     return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
+```
+</details>
