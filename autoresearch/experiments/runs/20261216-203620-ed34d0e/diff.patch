@@ -1,0 +1,31 @@
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index f1756ca..10b3e3f 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -18,6 +18,7 @@ Baseline: a LightGBM regressor on the 22 provided features, scored target.
+ import lightgbm as lgb
+ import numpy as np
+ import pandas as pd
++from numerai_tools.scoring import neutralize
+ 
+ import prepare as P
+ 
+@@ -38,6 +39,8 @@ PARAMS = {
+ 
+ 
+ LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
++NEUTRAL = [f"feature_{t}_{h}" for t in ("volatility", "market_cap_avg") for h in ("20d", "60d")]
++NEUTRAL_PROPORTION = 0.25
+ 
+ 
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+@@ -64,4 +67,8 @@ def predict(model, X: pd.DataFrame) -> np.ndarray:
+     era = X[P.ERA].to_numpy()
+     g = pd.Series(gbm.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True)
+     lin = pd.Series(_lin_X(X) @ w, index=X.index).groupby(era).rank(pct=True)
+-    return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
++    blend = ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_frame("p")
++    # partial neutralization against the dominant factor features (size / volatility)
++    N = X[NEUTRAL].fillna(0.5).astype(float)
++    out = [neutralize(blend.loc[i], N.loc[i], NEUTRAL_PROPORTION)["p"] for i in blend.groupby(era).groups.values()]
++    return pd.concat(out).reindex(X.index).to_numpy()

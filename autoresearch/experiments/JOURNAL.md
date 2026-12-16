@@ -640,3 +640,68 @@ index c855781..f1756ca 100644
      "verbose": -1,
 ```
 </details>
+
+---
+
+## 013 · 25% neutralize vs volatility + market cap — **DISCARD**
+
+`20261216-203620-ed34d0e` · commit `ed34d0e` on `autoresearch/dec16` · 2026-12-16T20:36:20
+
+**Hypothesis / rationale.** Hypothesis: the meta model already holds much of the size/vol factor (its corr is 0.125); removing a quarter of our exposure should cut corr but raise mmc. Uncertain which wins with mmc at 10x weight.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.04857 | 0.05469 | -0.00611 |
+| payout_proxy_sharpe | 1.11344 | 1.15011 | -0.03666 |
+| corr_mean | 0.16155 | 0.18060 | -0.01905 |
+| corr_sharpe | 1.58632 | 1.55953 | +0.02679 |
+| mmc_mean | 0.08099 | 0.09131 | -0.01033 |
+| mmc_sharpe | 1.02963 | 1.07256 | -0.04294 |
+| max_drawdown | 1.19737 | 1.36785 | -0.17048 |
+| payout_proxy_max_drawdown | 0.81447 | 0.92780 | -0.11334 |
+| pct_pos_eras | 0.94773 | 0.94091 | +0.00682 |
+| fit_predict_seconds | 16.80000 | 16.60000 | +0.20000 |
+| Δ payout_proxy t-stat (22-era blocks) | -3.39 | | |
+
+Best so far: `20261216-203541-5e4e2ef` — shallower trees: depth 3
+
+**Takeaway.** 25% neutralization vs vol/mcap: payout -0.0061 (t -3.39), mmc -0.010. Our MMC *is* the size/vol factor exposure the meta model under-weights; don't neutralize it. If anything, test more exposure.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index f1756ca..10b3e3f 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -18,6 +18,7 @@ Baseline: a LightGBM regressor on the 22 provided features, scored target.
+ import lightgbm as lgb
+ import numpy as np
+ import pandas as pd
++from numerai_tools.scoring import neutralize
+ 
+ import prepare as P
+ 
+@@ -38,6 +39,8 @@ PARAMS = {
+ 
+ 
+ LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
++NEUTRAL = [f"feature_{t}_{h}" for t in ("volatility", "market_cap_avg") for h in ("20d", "60d")]
++NEUTRAL_PROPORTION = 0.25
+ 
+ 
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+@@ -64,4 +67,8 @@ def predict(model, X: pd.DataFrame) -> np.ndarray:
+     era = X[P.ERA].to_numpy()
+     g = pd.Series(gbm.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True)
+     lin = pd.Series(_lin_X(X) @ w, index=X.index).groupby(era).rank(pct=True)
+-    return ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_numpy()
++    blend = ((1 - LINEAR_WEIGHT) * g + LINEAR_WEIGHT * lin).to_frame("p")
++    # partial neutralization against the dominant factor features (size / volatility)
++    N = X[NEUTRAL].fillna(0.5).astype(float)
++    out = [neutralize(blend.loc[i], N.loc[i], NEUTRAL_PROPORTION)["p"] for i in blend.groupby(era).groups.values()]
++    return pd.concat(out).reindex(X.index).to_numpy()
+```
+</details>

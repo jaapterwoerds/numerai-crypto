@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203620-ed34d0e",
+  "commit": "ed34d0e",
+  "parent": "ef4a883",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "25% neutralize vs volatility + market cap",
+  "message": "Hypothesis: the meta model already holds much of the size/vol factor (its corr is 0.125); removing a quarter of our exposure should cut corr but raise mmc. Uncertain which wins with mmc at 10x weight.",
+  "timestamp": "2026-12-16T20:36:20",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.1615494238295534,
+    "corr_sharpe": 1.586321837719811,
+    "max_drawdown": 1.1973663914097052,
+    "pct_pos_eras": 0.9477272727272728,
+    "n_eras": 440,
+    "mmc_mean": 0.08098784148255798,
+    "mmc_sharpe": 1.0296267473124172,
+    "payout_proxy_mean": 0.048571391932756655,
+    "payout_proxy_sharpe": 1.1134444067083895,
+    "payout_proxy_max_drawdown": 0.8144671670048762,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.8,
+    "fit_predict_seconds": 16.8
+  },
+  "error": null,
+  "takeaway": "25% neutralization vs vol/mcap: payout -0.0061 (t -3.39), mmc -0.010. Our MMC *is* the size/vol factor exposure the meta model under-weights; don't neutralize it. If anything, test more exposure."
+}
