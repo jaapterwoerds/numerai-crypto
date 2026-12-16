@@ -705,3 +705,52 @@ index f1756ca..10b3e3f 100644
 +    return pd.concat(out).reindex(X.index).to_numpy()
 ```
 </details>
+
+---
+
+## 014 · fit on sign(t)|t|^1.5 of the centered target — **DISCARD**
+
+`20261216-203700-0bdb269` · commit `0bdb269` on `autoresearch/dec16` · 2026-12-16T20:37:00
+
+**Hypothesis / rationale.** Hypothesis: numerai_corr raises the centered target to 1.5, weighting the 5% tail bins more; fitting that transform aligns the loss with the score: small +corr.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05382 | 0.05469 | -0.00087 |
+| payout_proxy_sharpe | 1.15613 | 1.15011 | +0.00602 |
+| corr_mean | 0.17839 | 0.18060 | -0.00221 |
+| corr_sharpe | 1.57486 | 1.55953 | +0.01532 |
+| mmc_mean | 0.08980 | 0.09131 | -0.00151 |
+| mmc_sharpe | 1.07674 | 1.07256 | +0.00418 |
+| max_drawdown | 1.26427 | 1.36785 | -0.10358 |
+| payout_proxy_max_drawdown | 0.87496 | 0.92780 | -0.05284 |
+| pct_pos_eras | 0.94773 | 0.94091 | +0.00682 |
+| fit_predict_seconds | 16.60000 | 16.60000 | +0.00000 |
+| Δ payout_proxy t-stat (22-era blocks) | -2.34 | | |
+
+Best so far: `20261216-203541-5e4e2ef` — shallower trees: depth 3
+
+**Takeaway.** |t|^1.5 target transform: payout -0.0009 (t -2.34). Fitting the raw binned target is better; tails don't need extra weight in the loss.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index f1756ca..e0a0082 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -48,7 +48,9 @@ HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
+ 
+ 
+ def fit(train: pd.DataFrame):
+-    train = train[train[TARGET].notna()]
++    train = train[train[TARGET].notna()].copy()
++    c = train[TARGET] - 0.5  # numerai_corr scores against sign(t)|t|^1.5 of the centered target
++    train[TARGET] = np.sign(c) * np.abs(c) ** 1.5
+     eras = pd.Series(sorted(train[P.ERA].unique()))
+     age = pd.Series(np.arange(len(eras))[::-1], index=eras)  # in sampled eras
+     sw = 0.5 ** (train[P.ERA].map(age).to_numpy() * ERA_STRIDE / HALF_LIFE_ERAS)
+```
+</details>
