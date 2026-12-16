@@ -950,3 +950,50 @@ index 4d52439..f0a461d 100644
  def _lin_X(df: pd.DataFrame) -> np.ndarray:
 ```
 </details>
+
+---
+
+## 019 · depth-3 LGBM: 2000 trees — **DISCARD**
+
+`20261216-204044-333027a` · commit `333027a` on `autoresearch/dec16` · 2026-12-16T20:40:44
+
+**Hypothesis / rationale.** Hypothesis: shallow trees at lr 0.01 may be underfit at 1000 rounds; doubling should add a little corr.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05561 | 0.05591 | -0.00030 |
+| payout_proxy_sharpe | 1.15940 | 1.16653 | -0.00713 |
+| corr_mean | 0.18015 | 0.18124 | -0.00108 |
+| corr_sharpe | 1.57582 | 1.58340 | -0.00758 |
+| mmc_mean | 0.09321 | 0.09371 | -0.00049 |
+| mmc_sharpe | 1.08359 | 1.09020 | -0.00661 |
+| max_drawdown | 1.11606 | 1.17555 | -0.05950 |
+| payout_proxy_max_drawdown | 0.85972 | 0.88432 | -0.02460 |
+| pct_pos_eras | 0.94091 | 0.93864 | +0.00227 |
+| fit_predict_seconds | 33.90000 | 19.40000 | +14.50000 |
+| Δ payout_proxy t-stat (22-era blocks) | -1.29 | | |
+
+Best so far: `20261216-203743-d8c14d2` — quadratic ridge (squares + pairwise interactions)
+
+**Takeaway.** 2000 trees at depth 3: payout -0.0003, 2x time. 1000 rounds is enough.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index 4d52439..f8830a5 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -27,7 +27,7 @@ COLUMNS = FEATURES + [TARGET]
+ ERA_STRIDE = 5
+ 
+ PARAMS = {
+-    "n_estimators": 1000,
++    "n_estimators": 2000,
+     "learning_rate": 0.01,
+     "max_depth": 3,
+     "num_leaves": 2**3 - 1,
+```
+</details>

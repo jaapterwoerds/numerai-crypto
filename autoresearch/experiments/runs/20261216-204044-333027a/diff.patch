@@ -1,0 +1,13 @@
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index 4d52439..f8830a5 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -27,7 +27,7 @@ COLUMNS = FEATURES + [TARGET]
+ ERA_STRIDE = 5
+ 
+ PARAMS = {
+-    "n_estimators": 1000,
++    "n_estimators": 2000,
+     "learning_rate": 0.01,
+     "max_depth": 3,
+     "num_leaves": 2**3 - 1,
