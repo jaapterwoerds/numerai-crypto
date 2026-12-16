@@ -29,8 +29,8 @@ ERA_STRIDE = 5
 PARAMS = {
     "n_estimators": 1000,
     "learning_rate": 0.01,
-    "max_depth": 5,
-    "num_leaves": 2**5 - 1,
+    "max_depth": 3,
+    "num_leaves": 2**3 - 1,
     "colsample_bytree": 0.5,
     "min_child_samples": 1000,
     "verbose": -1,
