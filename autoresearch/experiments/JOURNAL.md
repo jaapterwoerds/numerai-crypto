@@ -354,3 +354,62 @@ index b54a45d..26bb7bd 100644
  def _lin_X(df: pd.DataFrame) -> np.ndarray:
 ```
 </details>
+
+---
+
+## 008 · recency weighting, half-life ~2y — **KEEP**
+
+`20261216-203031-2f0ef6d` · commit `2f0ef6d` on `autoresearch/dec16` · 2026-12-16T20:30:31
+
+**Hypothesis / rationale.** Hypothesis: crypto regimes change fast (2020-21 bubble vs 2024-26 alt bleed); down-weighting old eras should track the current factor regime better: +corr/+mmc, risk of more variance.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.05418 | 0.05209 | +0.00209 |
+| payout_proxy_sharpe | 1.13252 | 1.06693 | +0.06559 |
+| corr_mean | 0.17902 | 0.17508 | +0.00394 |
+| corr_sharpe | 1.53744 | 1.45164 | +0.08580 |
+| mmc_mean | 0.09045 | 0.08668 | +0.00378 |
+| mmc_sharpe | 1.05640 | 0.99447 | +0.06193 |
+| max_drawdown | 1.29668 | 1.48883 | -0.19215 |
+| payout_proxy_max_drawdown | 0.90505 | 0.96658 | -0.06152 |
+| pct_pos_eras | 0.93409 | 0.92955 | +0.00455 |
+| fit_predict_seconds | 29.60000 | 29.40000 | +0.20000 |
+| Δ payout_proxy t-stat (22-era blocks) | +2.10 | | |
+
+Best so far: `20261216-202836-80fcbe2` — blend LGBM 50/50 with ridge on the same features
+
+**Takeaway.** recency half-life 520 eras: payout +0.0021 (t 2.10), better on every metric incl. sharpe (+0.07) and DD. Old regimes hurt; try shorter half-life.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index b54a45d..c855781 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -44,11 +44,18 @@ def _lin_X(df: pd.DataFrame) -> np.ndarray:
+     return np.c_[df[FEATURES].fillna(0.5).to_numpy(dtype=float) - 0.5, np.ones(len(df))]
+ 
+ 
++HALF_LIFE_ERAS = 520  # ~2 years: exponential recency weighting of training eras
++
++
+ def fit(train: pd.DataFrame):
+-    ok = train[TARGET].notna()
+-    gbm = lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
+-    A, y = _lin_X(train[ok]), train.loc[ok, TARGET].to_numpy(dtype=float)
+-    w = np.linalg.solve(A.T @ A + 1e3 * np.eye(A.shape[1]), A.T @ y)
++    train = train[train[TARGET].notna()]
++    eras = pd.Series(sorted(train[P.ERA].unique()))
++    age = pd.Series(np.arange(len(eras))[::-1], index=eras)  # in sampled eras
++    sw = 0.5 ** (train[P.ERA].map(age).to_numpy() * ERA_STRIDE / HALF_LIFE_ERAS)
++    gbm = lgb.LGBMRegressor(**PARAMS).fit(train[FEATURES], train[TARGET], sample_weight=sw)
++    A, y = _lin_X(train), train[TARGET].to_numpy(dtype=float)
++    Aw = A * sw[:, None]
++    w = np.linalg.solve(Aw.T @ A + 1e3 * np.eye(A.shape[1]), Aw.T @ y)
+     return gbm, w
+```
+</details>
