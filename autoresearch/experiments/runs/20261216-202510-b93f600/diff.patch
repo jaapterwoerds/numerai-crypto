@@ -1,0 +1,35 @@
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index d40f858..5353ec7 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -23,7 +23,9 @@ import prepare as P
+ 
+ FEATURES = P.feature_set()
+ TARGET = P.TARGET  # target_binned_return_20
+-COLUMNS = FEATURES + [TARGET]
++AUX = "target_binned_return_60"
++AUX_WEIGHT = 0.3
++COLUMNS = FEATURES + [TARGET, AUX]
+ ERA_STRIDE = 1
+ 
+ PARAMS = {
+@@ -38,10 +40,14 @@ PARAMS = {
+ 
+ 
+ def fit(train: pd.DataFrame):
+-    ok = train[TARGET].notna()
+-    return lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
++    models = []
++    for t in (TARGET, AUX):
++        ok = train[t].notna()
++        models.append(lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, t]))
++    return models
+ 
+ 
+-def predict(model, X: pd.DataFrame) -> np.ndarray:
+-    p = pd.Series(model.predict(X[FEATURES]), index=X.index)
+-    return p.groupby(X[P.ERA].to_numpy()).rank(pct=True).to_numpy()
++def predict(models, X: pd.DataFrame) -> np.ndarray:
++    era = X[P.ERA].to_numpy()
++    main, aux = (pd.Series(m.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True) for m in models)
++    return ((1 - AUX_WEIGHT) * main + AUX_WEIGHT * aux).to_numpy()

@@ -1,2 +1,3 @@
 run_id	commit	payout_proxy_mean	payout_proxy_sharpe	corr_mean	corr_sharpe	mmc_mean	mmc_sharpe	max_drawdown	fit_predict_seconds	status	title
 20261216-202248-a05117d	a05117d	0.046683	1.056508	0.163512	1.566208	0.077015	0.969110	0.454208	57.400000	keep	Numerai Crypto: autoresearch harness + nix/uv2nix + CI, from numerai-classic
+20261216-202510-b93f600	b93f600	0.045582	1.038341	0.160504	1.537488	0.075114	0.951787	0.430196	112.000000	discard	aux model on target_60, 0.3 rank blend

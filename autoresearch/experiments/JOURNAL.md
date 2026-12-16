@@ -33,3 +33,72 @@ One entry per experiment, newest last. Code for every run: `experiments/runs/<ru
 (no change to train.py)
 ```
 </details>
+
+---
+
+## 002 · aux model on target_60, 0.3 rank blend — **DISCARD**
+
+`20261216-202510-b93f600` · commit `b93f600` on `autoresearch/dec16` · 2026-12-16T20:25:10
+
+**Hypothesis / rationale.** Hypothesis: 60d target is a smoother version of the same factor signal; a 0.3 blend should add a little corr/sharpe, mmc roughly flat.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.04558 | 0.04668 | -0.00110 |
+| payout_proxy_sharpe | 1.03834 | 1.05651 | -0.01817 |
+| corr_mean | 0.16050 | 0.16351 | -0.00301 |
+| corr_sharpe | 1.53749 | 1.56621 | -0.02872 |
+| mmc_mean | 0.07511 | 0.07701 | -0.00190 |
+| mmc_sharpe | 0.95179 | 0.96911 | -0.01732 |
+| max_drawdown | 0.43020 | 0.45421 | -0.02401 |
+| payout_proxy_max_drawdown | 0.56657 | 0.55481 | +0.01176 |
+| pct_pos_eras | 0.93636 | 0.94091 | -0.00455 |
+| fit_predict_seconds | 112.00000 | 57.40000 | +54.60000 |
+| Δ payout_proxy t-stat (22-era blocks) | -1.55 | | |
+
+Best so far: `20261216-202248-a05117d` — Numerai Crypto: autoresearch harness + nix/uv2nix + CI, from numerai-classic
+
+**Takeaway.** 60d aux at 0.3 hurts everything slightly (payout -0.0011, t -1.55) and doubles time; the 60d labels lag 40 more eras, so stale in a fast regime. Don't revisit unless with recency.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index d40f858..5353ec7 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -23,7 +23,9 @@ import prepare as P
+ 
+ FEATURES = P.feature_set()
+ TARGET = P.TARGET  # target_binned_return_20
+-COLUMNS = FEATURES + [TARGET]
++AUX = "target_binned_return_60"
++AUX_WEIGHT = 0.3
++COLUMNS = FEATURES + [TARGET, AUX]
+ ERA_STRIDE = 1
+ 
+ PARAMS = {
+@@ -38,10 +40,14 @@ PARAMS = {
+ 
+ 
+ def fit(train: pd.DataFrame):
+-    ok = train[TARGET].notna()
+-    return lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, TARGET])
++    models = []
++    for t in (TARGET, AUX):
++        ok = train[t].notna()
++        models.append(lgb.LGBMRegressor(**PARAMS).fit(train.loc[ok, FEATURES], train.loc[ok, t]))
++    return models
+ 
+ 
+-def predict(model, X: pd.DataFrame) -> np.ndarray:
+-    p = pd.Series(model.predict(X[FEATURES]), index=X.index)
+-    return p.groupby(X[P.ERA].to_numpy()).rank(pct=True).to_numpy()
++def predict(models, X: pd.DataFrame) -> np.ndarray:
++    era = X[P.ERA].to_numpy()
++    main, aux = (pd.Series(m.predict(X[FEATURES]), index=X.index).groupby(era).rank(pct=True) for m in models)
++    return ((1 - AUX_WEIGHT) * main + AUX_WEIGHT * aux).to_numpy()
+```
+</details>
