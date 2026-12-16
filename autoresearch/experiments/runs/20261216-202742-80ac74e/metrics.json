@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-202742-80ac74e",
+  "commit": "80ac74e",
+  "parent": "2c55bc2",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "leaf floor 3000",
+  "message": "Hypothesis: regularization trend continues: simpler trees capture the broad factor better; expect +payout, maybe higher DD.",
+  "timestamp": "2026-12-16T20:27:43",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.16719449944557654,
+    "corr_sharpe": 1.5527204739717753,
+    "max_drawdown": 0.8206937083389718,
+    "pct_pos_eras": 0.9431818181818182,
+    "n_eras": 440,
+    "mmc_mean": 0.07911989639940939,
+    "mmc_sharpe": 0.999940860495657,
+    "payout_proxy_mean": 0.04791967317198352,
+    "payout_proxy_sharpe": 1.085707902495666,
+    "payout_proxy_max_drawdown": 0.6626637499311592,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.8,
+    "fit_predict_seconds": 23.1
+  },
+  "error": null,
+  "takeaway": "leaf floor 3000: payout -0.0010 (t -1.15), sharpe +0.03. Plateau around 1000 at stride 5; leaf floor is not the lever."
+}

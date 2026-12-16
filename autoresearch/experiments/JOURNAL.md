@@ -195,3 +195,49 @@ index e4afd32..86c7e1d 100644
  }
 ```
 </details>
+
+---
+
+## 005 · leaf floor 3000 — **DISCARD**
+
+`20261216-202742-80ac74e` · commit `80ac74e` on `autoresearch/dec16` · 2026-12-16T20:27:43
+
+**Hypothesis / rationale.** Hypothesis: regularization trend continues: simpler trees capture the broad factor better; expect +payout, maybe higher DD.
+
+**Result.**
+
+| metric | this run | best so far | Δ |
+|---|---:|---:|---:|
+| payout_proxy_mean | 0.04792 | 0.04889 | -0.00097 |
+| payout_proxy_sharpe | 1.08571 | 1.05823 | +0.02748 |
+| corr_mean | 0.16719 | 0.16833 | -0.00113 |
+| corr_sharpe | 1.55272 | 1.49650 | +0.05622 |
+| mmc_mean | 0.07912 | 0.08095 | -0.00183 |
+| mmc_sharpe | 0.99994 | 0.97901 | +0.02093 |
+| max_drawdown | 0.82069 | 0.91630 | -0.09561 |
+| payout_proxy_max_drawdown | 0.66266 | 0.69456 | -0.03189 |
+| pct_pos_eras | 0.94318 | 0.92955 | +0.01364 |
+| fit_predict_seconds | 23.10000 | 28.50000 | -5.40000 |
+| Δ payout_proxy t-stat (22-era blocks) | -1.15 | | |
+
+Best so far: `20261216-202600-dd17839` — ERA_STRIDE 5 (weekly eras)
+
+**Takeaway.** leaf floor 3000: payout -0.0010 (t -1.15), sharpe +0.03. Plateau around 1000 at stride 5; leaf floor is not the lever.
+
+<details><summary>Change (diff vs parent)</summary>
+
+```diff
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index e4afd32..c594e98 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -32,7 +32,7 @@ PARAMS = {
+     "max_depth": 5,
+     "num_leaves": 2**5 - 1,
+     "colsample_bytree": 0.5,
+-    "min_child_samples": 1000,
++    "min_child_samples": 3000,
+     "verbose": -1,
+ }
+```
+</details>
