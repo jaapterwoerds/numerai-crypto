@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203824-ef1629b",
+  "commit": "ef1629b",
+  "parent": "88810c0",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "ridge alpha 3e4",
+  "message": "Hypothesis: with 275 quadratic terms and ~100k weighted rows, stronger shrinkage should reduce variance of interaction weights: +sharpe.",
+  "timestamp": "2026-12-16T20:38:24",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.13105632308629792,
+    "corr_sharpe": 1.0351020889654572,
+    "max_drawdown": 3.1330518455233296,
+    "pct_pos_eras": 0.8522727272727273,
+    "n_eras": 440,
+    "mmc_mean": 0.0762014900160462,
+    "mmc_sharpe": 0.7440946845045715,
+    "payout_proxy_mean": 0.044653561162338,
+    "payout_proxy_sharpe": 0.7815481552322783,
+    "payout_proxy_max_drawdown": 1.92002527935725,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.1,
+    "fit_predict_seconds": 20.4
+  },
+  "error": null,
+  "takeaway": "ridge alpha 3e4: payout -0.011, corr -0.05. Way over-shrunk: features are \u00b10.5 (products \u00b10.25) and recency weights shrink the effective N, so 1e3 was already substantial. Try lower."
+}

@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203502-8c30381",
+  "commit": "8c30381",
+  "parent": "c25c793",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "bag 5 LGBMs over weekday offsets (all eras used)",
+  "message": "Hypothesis: each member keeps stride-5 regularization; averaging 5 members over disjoint eras lowers variance: expect +sharpe, +corr a bit, 5x LGBM time.",
+  "timestamp": "2026-12-16T20:35:02",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.1773158753014221,
+    "corr_sharpe": 1.477173002523169,
+    "max_drawdown": 1.54370932316621,
+    "pct_pos_eras": 0.9318181818181818,
+    "n_eras": 440,
+    "mmc_mean": 0.08914214974804499,
+    "mmc_sharpe": 1.0023383707663616,
+    "payout_proxy_mean": 0.053436868639093596,
+    "payout_proxy_sharpe": 1.074756020230697,
+    "payout_proxy_max_drawdown": 1.0286101281685287,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.9,
+    "fit_predict_seconds": 138.7
+  },
+  "error": null,
+  "takeaway": "5-offset LGBM bagging: payout -0.0007, sharpe -0.06, 5x time. Averaging over offsets doesn't help, which suggests part of the stride-5 gain was the particular era subset (noise). Treat leaf-floor/stride effects as \u00b10.002 noise."
+}

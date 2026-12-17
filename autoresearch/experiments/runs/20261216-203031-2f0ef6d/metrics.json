@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203031-2f0ef6d",
+  "commit": "2f0ef6d",
+  "parent": "412ca5d",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "recency weighting, half-life ~2y",
+  "message": "Hypothesis: crypto regimes change fast (2020-21 bubble vs 2024-26 alt bleed); down-weighting old eras should track the current factor regime better: +corr/+mmc, risk of more variance.",
+  "timestamp": "2026-12-16T20:30:31",
+  "status": "ok",
+  "decision": "keep",
+  "metrics": {
+    "corr_mean": 0.17902387331601724,
+    "corr_sharpe": 1.5374402171297477,
+    "max_drawdown": 1.2966754656200923,
+    "pct_pos_eras": 0.9340909090909091,
+    "n_eras": 440,
+    "mmc_mean": 0.09045391162152916,
+    "mmc_sharpe": 1.0563970746141804,
+    "payout_proxy_mean": 0.05417814947656544,
+    "payout_proxy_sharpe": 1.1325194414933228,
+    "payout_proxy_max_drawdown": 0.9050537168245896,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.1,
+    "fit_predict_seconds": 29.6
+  },
+  "error": null,
+  "takeaway": "recency half-life 520 eras: payout +0.0021 (t 2.10), better on every metric incl. sharpe (+0.07) and DD. Old regimes hurt; try shorter half-life."
+}

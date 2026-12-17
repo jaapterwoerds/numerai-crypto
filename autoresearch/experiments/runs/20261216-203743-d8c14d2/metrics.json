@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203743-d8c14d2",
+  "commit": "d8c14d2",
+  "parent": "25f29ed",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "quadratic ridge (squares + pairwise interactions)",
+  "message": "Hypothesis: the linear member can't express e.g. size x volatility; a quadratic ridge captures smooth interactions differently from trees, so the blend gets more diverse: +corr, +mmc.",
+  "timestamp": "2026-12-16T20:37:43",
+  "status": "ok",
+  "decision": "keep",
+  "metrics": {
+    "corr_mean": 0.18123687452945597,
+    "corr_sharpe": 1.5833951370558683,
+    "max_drawdown": 1.175553646728913,
+    "pct_pos_eras": 0.9386363636363636,
+    "n_eras": 440,
+    "mmc_mean": 0.09370505463175963,
+    "mmc_sharpe": 1.0902023588405,
+    "payout_proxy_mean": 0.05591437104235262,
+    "payout_proxy_sharpe": 1.1665329104093574,
+    "payout_proxy_max_drawdown": 0.8843227371540507,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.7,
+    "fit_predict_seconds": 19.4
+  },
+  "error": null,
+  "takeaway": "quadratic ridge: payout +0.0012 (t 1.50), mmc +0.0024, DD -14%. Smooth interactions add diversity to the tree member. Alpha (1e3) is barely regularizing 275 terms; tune it next."
+}

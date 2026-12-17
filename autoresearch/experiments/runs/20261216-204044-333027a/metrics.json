@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-204044-333027a",
+  "commit": "333027a",
+  "parent": "c354737",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "depth-3 LGBM: 2000 trees",
+  "message": "Hypothesis: shallow trees at lr 0.01 may be underfit at 1000 rounds; doubling should add a little corr.",
+  "timestamp": "2026-12-16T20:40:44",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.18015214542084226,
+    "corr_sharpe": 1.5758157137674642,
+    "max_drawdown": 1.1160560032093176,
+    "pct_pos_eras": 0.9409090909090909,
+    "n_eras": 440,
+    "mmc_mean": 0.09321024812068789,
+    "mmc_sharpe": 1.0835905001248967,
+    "payout_proxy_mean": 0.055612731331386056,
+    "payout_proxy_sharpe": 1.1594031737961337,
+    "payout_proxy_max_drawdown": 0.8597243323034247,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.2,
+    "fit_predict_seconds": 33.9
+  },
+  "error": null,
+  "takeaway": "2000 trees at depth 3: payout -0.0003, 2x time. 1000 rounds is enough."
+}

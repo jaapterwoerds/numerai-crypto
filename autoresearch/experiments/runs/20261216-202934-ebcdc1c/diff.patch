@@ -1,0 +1,13 @@
+diff --git a/autoresearch/train.py b/autoresearch/train.py
+index b54a45d..26bb7bd 100644
+--- a/autoresearch/train.py
++++ b/autoresearch/train.py
+@@ -37,7 +37,7 @@ PARAMS = {
+ }
+ 
+ 
+-LINEAR_WEIGHT = 0.5  # blend with a ridge model on the same features
++LINEAR_WEIGHT = 1.0  # blend with a ridge model on the same features
+ 
+ 
+ def _lin_X(df: pd.DataFrame) -> np.ndarray:

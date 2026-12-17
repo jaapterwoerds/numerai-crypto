@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203905-b1715e4",
+  "commit": "b1715e4",
+  "parent": "2dd04f6",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "ridge alpha 30",
+  "message": "Hypothesis: alpha 1e3 may already be shrinking the main factor weights (3e4 was catastrophic); less shrinkage should give a slightly sharper factor estimate.",
+  "timestamp": "2026-12-16T20:39:05",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.17551000633672936,
+    "corr_sharpe": 1.6185918738491134,
+    "max_drawdown": 0.8563039051919095,
+    "pct_pos_eras": 0.9409090909090909,
+    "n_eras": 440,
+    "mmc_mean": 0.08724791821933489,
+    "mmc_sharpe": 1.0734645790810131,
+    "payout_proxy_mean": 0.05239945942650392,
+    "payout_proxy_sharpe": 1.1584355357633427,
+    "payout_proxy_max_drawdown": 0.6841895255151007,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.2,
+    "fit_predict_seconds": 19.2
+  },
+  "error": null,
+  "takeaway": "ridge alpha 30: payout -0.0035 (t -2.51) but DD -27%, sharpe flat. Alpha curve 30/1e3/3e4 -> 0.0524/0.0559/0.0447; 1e3 stays. Shrinkage tilts the ridge toward the main factor terms."
+}

@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-203210-7e87cfd",
+  "commit": "7e87cfd",
+  "parent": "439268f",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "ridge: add 20d-60d trend features",
+  "message": "Hypothesis: ridge can't form differences between bins the way trees can split jointly; explicit trend features (rising volatility, falling volume) give the linear member signal the trees already have, maybe +corr.",
+  "timestamp": "2026-12-16T20:32:10",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.17832556539805672,
+    "corr_sharpe": 1.5442149300392543,
+    "max_drawdown": 1.2768275795236725,
+    "pct_pos_eras": 0.9363636363636364,
+    "n_eras": 440,
+    "mmc_mean": 0.08989064790625557,
+    "mmc_sharpe": 1.0555522533303483,
+    "payout_proxy_mean": 0.05386160222303063,
+    "payout_proxy_sharpe": 1.132676006485438,
+    "payout_proxy_max_drawdown": 0.8951974071754014,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.8,
+    "fit_predict_seconds": 29.7
+  },
+  "error": null,
+  "takeaway": "20d-60d trend features for ridge: no-op (-0.0003), as expected in hindsight: differences are linear combinations ridge already spans. Nonlinear interactions are the only feature-engineering angle for the linear member."
+}

@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-202510-b93f600",
+  "commit": "b93f600",
+  "parent": "3d70ca9",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "aux model on target_60, 0.3 rank blend",
+  "message": "Hypothesis: 60d target is a smoother version of the same factor signal; a 0.3 blend should add a little corr/sharpe, mmc roughly flat.",
+  "timestamp": "2026-12-16T20:25:10",
+  "status": "ok",
+  "decision": "discard",
+  "metrics": {
+    "corr_mean": 0.1605039970923457,
+    "corr_sharpe": 1.5374877637801951,
+    "max_drawdown": 0.43019648698573043,
+    "pct_pos_eras": 0.9363636363636364,
+    "n_eras": 440,
+    "mmc_mean": 0.07511382692900387,
+    "mmc_sharpe": 0.9517871764309995,
+    "payout_proxy_mean": 0.04558211331911922,
+    "payout_proxy_sharpe": 1.038340810491756,
+    "payout_proxy_max_drawdown": 0.5665723683912427,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.3,
+    "fit_predict_seconds": 112.0
+  },
+  "error": null,
+  "takeaway": "60d aux at 0.3 hurts everything slightly (payout -0.0011, t -1.55) and doubles time; the 60d labels lag 40 more eras, so stale in a fast regime. Don't revisit unless with recency."
+}

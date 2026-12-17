@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-202600-dd17839",
+  "commit": "dd17839",
+  "parent": "436512c",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "ERA_STRIDE 5 (weekly eras)",
+  "message": "Hypothesis: targets overlap 22 eras so daily rows are near-duplicates; weekly sampling loses little information, ~5x faster, maybe slightly worse corr. Mainly buys budget.",
+  "timestamp": "2026-12-16T20:26:00",
+  "status": "ok",
+  "decision": "keep",
+  "metrics": {
+    "corr_mean": 0.16832562335729057,
+    "corr_sharpe": 1.496500803658631,
+    "max_drawdown": 0.9163030136253631,
+    "pct_pos_eras": 0.9295454545454546,
+    "n_eras": 440,
+    "mmc_mean": 0.08094720640688893,
+    "mmc_sharpe": 0.9790138718649793,
+    "payout_proxy_mean": 0.04888988437130899,
+    "payout_proxy_sharpe": 1.0582260837524855,
+    "payout_proxy_max_drawdown": 0.6945563914944142,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 2.1,
+    "fit_predict_seconds": 28.5
+  },
+  "error": null,
+  "takeaway": "stride 5: payout +0.0022 (t 1.71), 2x faster, but corr max DD doubled (0.45->0.92). Likely partly an effective-regularization change (leaf floor 1000 is 5x stronger on 1/5 rows); test leaf floor next."
+}

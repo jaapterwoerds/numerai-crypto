@@ -1,0 +1,13 @@
+{
+  "trained_at": "2026-12-16T19:42:44+00:00",
+  "commit": "d5eb389",
+  "train_py_sha256": "c1a1202ba7788a250f074df030766567381911702813ebf6ff1fb656ec2202e0",
+  "model_sha256": "191dcb5b73680117c811926d1a97852f785bf79c12b3b70c83346d5517f30d78",
+  "data_version": "crypto/v2.0",
+  "last_train_era": "2026-11-13",
+  "last_target_era": "2026-11-13",
+  "n_eras": 359,
+  "n_rows": 106479,
+  "lightgbm": "4.7.0",
+  "pandas": "3.1.1"
+}

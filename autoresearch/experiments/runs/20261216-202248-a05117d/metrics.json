@@ -1,0 +1,30 @@
+{
+  "run_id": "20261216-202248-a05117d",
+  "commit": "a05117d",
+  "parent": "",
+  "branch": "autoresearch/dec16",
+  "dirty": false,
+  "title": "Numerai Crypto: autoresearch harness + nix/uv2nix + CI, from numerai-classic",
+  "message": "Walk-forward (quarterly refit) point-in-time backtest on crypto v2.0, scored as 0.05*CORR + 0.5*MMC against the historical Crypto Meta Model. Baseline: LGBM on the 22 features, target_binned_return_20.",
+  "timestamp": "2026-12-16T20:22:48",
+  "status": "ok",
+  "decision": "keep",
+  "metrics": {
+    "corr_mean": 0.1635118187401737,
+    "corr_sharpe": 1.566208465195484,
+    "max_drawdown": 0.4542079049038641,
+    "pct_pos_eras": 0.9409090909090909,
+    "n_eras": 440,
+    "mmc_mean": 0.0770145222492644,
+    "mmc_sharpe": 0.9691099940266268,
+    "payout_proxy_mean": 0.04668285206164089,
+    "payout_proxy_sharpe": 1.0565076081757767,
+    "payout_proxy_max_drawdown": 0.5548149763364183,
+    "n_mmc_eras": 440,
+    "n_folds": 7,
+    "load_seconds": 1.8,
+    "fit_predict_seconds": 57.4
+  },
+  "error": null,
+  "takeaway": "baseline: LGBM 1000x0.01, depth 5, colsample 0.5, leaf floor 1000 on the 22 features, target_20. Dominated by the low-vol/large-cap factor."
+}
