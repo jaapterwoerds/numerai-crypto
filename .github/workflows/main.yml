@@ -11,9 +11,14 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: DeterminateSystems/nix-installer-action@main
-      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      # caches the nix store in the GitHub Actions cache (no FlakeHub account needed)
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock', 'autoresearch/uv.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          gc-max-store-size-linux: 2G
       # builds the uv2nix venv and submit app, and checks that the binary wheels load
       - name: Check
         run: nix flake check -L
