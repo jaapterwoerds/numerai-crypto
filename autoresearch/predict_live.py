@@ -125,13 +125,56 @@ def _load_snapshot():
     return mod, model, meta
 
 
+def _open_crypto_round(napi):
+    """Return the newest currently-open Crypto round, using the tournament round API."""
+    rounds = napi.list_rounds(status="open", limit=10)
+    return max(rounds, key=lambda rnd: rnd["number"]) if rounds else None
+
+
+def _has_submission_for_round(napi, model_id: str, round_number: int) -> bool:
+    """Check selected submissions before uploading so scheduled polling cannot duplicate them."""
+    query = """
+    query($modelId: String) {
+      model(modelId: $modelId) {
+        submissions {
+          selected
+          round {
+            tournament
+            number
+          }
+        }
+      }
+    }
+    """
+    result = napi.raw_query(query, {"modelId": model_id}, authorization=True)
+    model = result["data"]["model"]
+    if model is None:
+        raise RuntimeError("Numerai did not return the configured Crypto model")
+    return any(
+        submission["selected"]
+        and submission["round"]["tournament"] == 12
+        and submission["round"]["number"] == round_number
+        for submission in model["submissions"]
+    )
+
+
 def predict(upload: bool) -> None:
     import numerapi
 
     napi = numerapi.CryptoAPI(os.environ.get("NUMERAI_PUBLIC_ID"), os.environ.get("NUMERAI_SECRET_KEY"))
-    if upload and not napi.check_round_open():
-        print("no Crypto round is open right now; nothing to submit")
-        return
+    model_id = os.environ.get("NUMERAI_MODEL_ID")
+    round_number = None
+    if upload:
+        if not model_id:
+            raise SystemExit("NUMERAI_MODEL_ID is required for uploads")
+        open_round = _open_crypto_round(napi)
+        if open_round is None:
+            print("no Crypto round is open right now; nothing to submit")
+            return
+        round_number = open_round["number"]
+        if _has_submission_for_round(napi, model_id, round_number):
+            print(f"Crypto round {round_number} already has a selected submission; skipping duplicate")
+            return
 
     P.download(["live.parquet"], force=True)  # always the current round
     P.download([P.TRAIN_FILE])                # train.py snapshot reads the feature list at import
@@ -153,7 +196,15 @@ def predict(upload: bool) -> None:
     print(f"wrote {len(out)} predictions for {live[P.ERA].iloc[0]} to {path}")
 
     if upload:
-        print("uploaded:", napi.upload_predictions(str(path), model_id=os.environ["NUMERAI_MODEL_ID"]))
+        # Recheck immediately before upload: the round may have closed while predictions ran.
+        open_round = _open_crypto_round(napi)
+        if open_round is None or open_round["number"] != round_number:
+            print(f"Crypto round {round_number} is no longer open; skipping upload")
+            return
+        if _has_submission_for_round(napi, model_id, round_number):
+            print(f"Crypto round {round_number} already has a selected submission; skipping duplicate")
+            return
+        print("uploaded:", napi.upload_predictions(str(path), model_id=model_id))
 
 
 def main() -> None:
