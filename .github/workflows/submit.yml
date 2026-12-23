@@ -3,8 +3,13 @@ name: Submit
 on:
   workflow_dispatch:
   schedule:
-    # Crypto rounds are daily; predict_live.py exits cleanly when no round is open
-    - cron: '30 13 * * *'
+    # Poll for the Crypto round state; its launch time can move as the data pipeline changes.
+    - cron: '*/15 * * * *'
+
+# Prevent overlapping polls from racing each other into duplicate uploads.
+concurrency:
+  group: numerai-crypto-submit
+  cancel-in-progress: false
 
 jobs:
   submit:
