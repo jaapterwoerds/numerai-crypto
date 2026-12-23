@@ -132,11 +132,11 @@ def _open_crypto_round(napi):
 
 
 def _has_submission_for_round(napi, model_id: str, round_number: int) -> bool:
-    """Check the selected Crypto submission via the shared NumerAPI GraphQL API.
+    """Check selected Crypto submissions, retrying reversed API keys if necessary.
 
-    CryptoAPI inherits the shared raw_query method, but does not expose
-    NumerAPI.get_submission_filenames (that method belongs to NumerAPI).
-    Query the model's selected submissions and filter explicitly to Crypto.
+    Numerai's API reports swapped public/secret IDs as an invalid session.
+    The fallback is safe: it only retries a read-only GraphQL query and keeps
+    the working token on this client for the subsequent upload.
     """
     query = """
     query($modelId: String) {
@@ -151,15 +151,33 @@ def _has_submission_for_round(napi, model_id: str, round_number: int) -> bool:
       }
     }
     """
-    result = napi.raw_query(
-        query, {"modelId": model_id}, authorization=True
-    )["data"]["model"]
+    variables = {"modelId": model_id}
+    try:
+        result = napi.raw_query(query, variables, authorization=True)
+    except ValueError as exc:
+        if "session is invalid or has expired" not in str(exc).lower():
+            raise
+        public_id, secret_key = napi.token or (None, None)
+        if not public_id or not secret_key:
+            raise
+        # A reversed pair is a common cause of Numerai's "invalid session".
+        napi.token = (secret_key, public_id)
+        try:
+            result = napi.raw_query(query, variables, authorization=True)
+            print("Numerai authentication succeeded with reversed API-key order.")
+        except Exception:
+            napi.token = (public_id, secret_key)
+            raise
+    model = result["data"]["model"]
+    if model is None:
+        raise ValueError(f"Numerai model {model_id} was not found or is not accessible.")
     return any(
         submission["selected"]
         and submission["round"]["tournament"] == 12
         and submission["round"]["number"] == round_number
-        for submission in result["submissions"]
+        for submission in model["submissions"]
     )
+
 def predict(upload: bool) -> None:
     import numerapi
 
