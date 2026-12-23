@@ -132,13 +132,33 @@ def _open_crypto_round(napi):
 
 
 def _has_submission_for_round(napi, model_id: str, round_number: int) -> bool:
-    """Check NumerAPI's selected-submission history before uploading."""
-    submissions = napi.get_submission_filenames(
-        tournament=12, round_num=round_number, model_id=model_id
-    )
+    """Check the selected Crypto submission via the shared NumerAPI GraphQL API.
+
+    CryptoAPI inherits the shared raw_query method, but does not expose
+    NumerAPI.get_submission_filenames (that method belongs to NumerAPI).
+    Query the model's selected submissions and filter explicitly to Crypto.
+    """
+    query = """
+    query($modelId: String) {
+      model(modelId: $modelId) {
+        submissions {
+          selected
+          round {
+            tournament
+            number
+          }
+        }
+      }
+    }
+    """
+    result = napi.raw_query(
+        query, {"modelId": model_id}, authorization=True
+    )["data"]["model"]
     return any(
-        submission["tournament"] == 12 and submission["round_num"] == round_number
-        for submission in submissions
+        submission["selected"]
+        and submission["round"]["tournament"] == 12
+        and submission["round"]["number"] == round_number
+        for submission in result["submissions"]
     )
 def predict(upload: bool) -> None:
     import numerapi
