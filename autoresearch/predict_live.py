@@ -132,32 +132,14 @@ def _open_crypto_round(napi):
 
 
 def _has_submission_for_round(napi, model_id: str, round_number: int) -> bool:
-    """Check selected submissions before uploading so scheduled polling cannot duplicate them."""
-    query = """
-    query($modelId: String) {
-      model(modelId: $modelId) {
-        submissions {
-          selected
-          round {
-            tournament
-            number
-          }
-        }
-      }
-    }
-    """
-    result = napi.raw_query(query, {"modelId": model_id}, authorization=True)
-    model = result["data"]["model"]
-    if model is None:
-        raise RuntimeError("Numerai did not return the configured Crypto model")
-    return any(
-        submission["selected"]
-        and submission["round"]["tournament"] == 12
-        and submission["round"]["number"] == round_number
-        for submission in model["submissions"]
+    """Check NumerAPI's selected-submission history before uploading."""
+    submissions = napi.get_submission_filenames(
+        tournament=12, round_num=round_number, model_id=model_id
     )
-
-
+    return any(
+        submission["tournament"] == 12 and submission["round_num"] == round_number
+        for submission in submissions
+    )
 def predict(upload: bool) -> None:
     import numerapi
 
